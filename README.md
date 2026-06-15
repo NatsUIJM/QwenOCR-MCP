@@ -2,14 +2,6 @@
 
 基于 DashScope Qwen 模型的 PDF OCR MCP Server。对 PDF 进行 OCR 后，输出全量合并文本，并按目录结构拆分。
 
-## 功能
-
-- 将 PDF 逐页转为图片。
-- 调用 Qwen 视觉模型进行 OCR。
-- 生成 `merge_{pdf_name}.txt`（全量合并）。
-- 若 PDF 包含目录，则额外生成 `按目录合并/` 文件夹，按章节输出 `.txt`。
-- 自动清理中间产物（图片、单页 txt、日志、CSV）。
-
 ## 快速使用
 
 ### 1. 设置 API Key
@@ -26,13 +18,33 @@ export DASHSCOPE_API_KEY="sk-..."
 
 ### 2. 使用 uvx 运行
 
+#### 方案 A：从 GitHub 直接运行（适合网络畅通环境）
+
 ```bash
 uvx --from git+https://github.com/NatsUIJM/QwenOCR-MCP qwenocr-mcp
 ```
 
+#### 方案 B：下载到本地后运行（适合国内网络环境）
+
+先将仓库下载到本地，避免每次启动都从 GitHub 拉取：
+
+```bash
+git clone https://github.com/NatsUIJM/QwenOCR-MCP.git
+cd QwenOCR-MCP
+uvx --from . qwenocr-mcp
+```
+
+如果已经脱离仓库目录使用，也可以指定本地路径：
+
+```bash
+uvx --from /path/to/QwenOCR-MCP qwenocr-mcp
+```
+
 ### 3. 在 Claude Code / CherryStudio 中配置
 
-在 MCP 客户端中添加如下 stdio server：
+在 MCP 客户端中添加如下 stdio server。推荐国内用户使用「本地路径」方案：
+
+#### 方案 A：GitHub 直拉
 
 ```json
 {
@@ -48,20 +60,27 @@ uvx --from git+https://github.com/NatsUIJM/QwenOCR-MCP qwenocr-mcp
 }
 ```
 
+#### 方案 B：本地路径（推荐国内用户）
+
+```json
+{
+  "mcpServers": {
+    "qwenocr": {
+      "command": "uvx",
+      "args": ["--from", "/path/to/QwenOCR-MCP", "qwenocr-mcp"],
+      "env": {
+        "DASHSCOPE_API_KEY": "sk-..."
+      }
+    }
+  }
+}
+```
+
 配置完成后，对 Agent 说：
 
 > 帮我 OCR 处理 `/path/to/document.pdf`
 
 Agent 会自动调用 `ocr_pdf` 工具完成处理。
-
-## 本地开发
-
-```bash
-git clone https://github.com/NatsUIJM/QwenOCR-MCP.git
-cd QwenOCR-MCP
-uv sync
-uv run qwenocr-mcp
-```
 
 ## 工具说明
 
